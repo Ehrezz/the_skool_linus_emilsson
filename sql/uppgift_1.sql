@@ -46,3 +46,27 @@ FROM utbildningar
 WHERE Beslut = 'Beviljad' AND Utbildningsområde = 'Data/IT'
 GROUP BY "Utbildningsanordnare administrativ enhet", Utbildningsnamn
 ORDER BY antal_beviljade DESC;
+
+-- 1g: Topp 5 län med flest beviljade ansökningar
+
+SELECT Län, COUNT(*) AS antal_beviljade
+FROM utbildningar
+WHERE Beslut = 'Beviljad' AND Län <> 'Flera kommuner'
+GROUP BY Län
+ORDER BY antal_beviljade DESC
+LIMIT 5;
+
+-- 1h: Andelar distans och bundna utbildningar per utbildningsområde
+
+SELECT Utbildningsområde, 
+COUNT (*) AS totalt,
+ROUND(100.0 * SUM(CASE WHEN Studieform = 'Distans' THEN 1 ELSE 0 END) / COUNT(*), 2) AS andel_distans,
+ROUND(100.0 * SUM(CASE WHEN Studieform = 'Bunden' THEN 1 ELSE 0 END) / COUNT(*), 2) AS andel_bundna
+FROM utbildningar
+GROUP BY Utbildningsområde;
+
+-- 1i: Antal utbildningar som innehåller ordet AI
+
+SELECT COUNT(*) AS antal_ai_utbildningar
+FROM utbildningar
+WHERE regexp_matches(Utbildningsnamn, '\bAI\b', 'i');
